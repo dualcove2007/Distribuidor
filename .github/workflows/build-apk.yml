@@ -21,6 +21,8 @@ jobs:
           sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/>\n    <application|' android/app/src/main/AndroidManifest.xml
           sed -i 's|android:label="distribuidor"|android:label="Distribuidor"|' android/app/src/main/AndroidManifest.xml
       - run: flutter pub get
+      - name: Generar iconos de la app
+        run: dart run flutter_launcher_icons
       - run: flutter build apk --release
       - uses: actions/upload-artifact@v4
         with: { name: apk, path: build/app/outputs/flutter-apk/app-release.apk }
