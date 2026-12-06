@@ -51,7 +51,8 @@ class Login extends StatefulWidget {
 }
 
 class _LoginState extends State<Login> {
-  final email = TextEditingController(), pass = TextEditingController(), nombre = TextEditingController();
+  final email = TextEditingController(), pass = TextEditingController(), nombre = TextEditingController(),
+      miNombre = TextEditingController(), codigo = TextEditingController();
   bool cargando = false, ocultar = true, registro = false;
   String? error;
 
@@ -60,8 +61,18 @@ class _LoginState extends State<Login> {
     try {
       final sb = Supabase.instance.client;
       if (registro) {
-        await sb.auth.signUp(email: email.text.trim(), password: pass.text,
-            data: {'distribuidora': nombre.text.trim().isEmpty ? 'Mi distribuidora' : nombre.text.trim()});
+        final cod = codigo.text.trim().toUpperCase();
+        if (cod.isNotEmpty) {
+          final d = await sb.rpc('validar_invitacion', params: {'p_codigo': cod});
+          if (d == null) throw 'Código de invitación inválido o vencido';
+        }
+        await sb.auth.signUp(email: email.text.trim(), password: pass.text, data: {
+          'nombre': miNombre.text.trim(),
+          if (cod.isNotEmpty)
+            'codigo_invitacion': cod
+          else
+            'distribuidora': nombre.text.trim().isEmpty ? 'Mi distribuidora' : nombre.text.trim(),
+        });
       } else {
         await sb.auth.signInWithPassword(email: email.text.trim(), password: pass.text);
       }
@@ -116,7 +127,18 @@ class _LoginState extends State<Login> {
                           style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
                       const SizedBox(height: 16),
                       if (registro) ...[
-                        TextField(controller: nombre, decoration: deco('Nombre de la distribuidora', Icons.storefront_outlined)),
+                        TextField(
+                          controller: codigo,
+                          textCapitalization: TextCapitalization.characters,
+                          onChanged: (_) => setState(() {}),
+                          decoration: deco('Código de invitación (opcional)', Icons.vpn_key_outlined),
+                        ),
+                        const SizedBox(height: 12),
+                        if (codigo.text.trim().isEmpty) ...[
+                          TextField(controller: nombre, decoration: deco('Nombre de la distribuidora', Icons.storefront_outlined)),
+                          const SizedBox(height: 12),
+                        ],
+                        TextField(controller: miNombre, decoration: deco('Tu nombre', Icons.person_outline)),
                         const SizedBox(height: 12),
                       ],
                       TextField(controller: email, keyboardType: TextInputType.emailAddress,

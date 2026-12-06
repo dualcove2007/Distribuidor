@@ -5,6 +5,7 @@ import 'sync.dart';
 import 'theme.dart';
 import 'tienda_page.dart';
 import 'pedido_page.dart';
+import 'perfil_page.dart';
 import 'ui.dart';
 
 class Home extends StatefulWidget {
@@ -109,7 +110,11 @@ class _HomeState extends State<Home> {
               ),
             ),
             const SizedBox(width: 6),
-            IconButton(tooltip: 'Cerrar sesión', icon: const Icon(Icons.logout_rounded, color: Colors.white), onPressed: widget.onLogout),
+            IconButton(
+              tooltip: 'Perfil',
+              icon: const Icon(Icons.account_circle_rounded, color: Colors.white),
+              onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => PerfilPage(onLogout: widget.onLogout))),
+            ),
           ]),
           const SizedBox(height: 16),
           Q<List<List<String>>>(

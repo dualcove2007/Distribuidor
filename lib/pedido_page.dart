@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'db.dart';
 import 'sync.dart';
 import 'theme.dart';
@@ -22,7 +23,8 @@ class _NuevoPedidoState extends State<NuevoPedidoPage> {
     final items = prods.where((p) => (qty[p['id']] ?? 0) > 0).toList();
     if (items.isEmpty) return;
     final pid = await Local.save('pedidos', {'tienda_id': widget.tiendaId,
-      'fecha': DateTime.now().toUtc().toIso8601String(), 'estado': 'pendiente', 'version': 1});
+      'fecha': DateTime.now().toUtc().toIso8601String(), 'estado': 'pendiente', 'version': 1,
+      'usuario_id': Supabase.instance.client.auth.currentUser?.id});
     for (final p in items) {
       await Local.save('detalle_pedido', {'pedido_id': pid, 'producto_id': p['id'], 'cantidad': qty[p['id']], 'precio': p['precio']});
     }

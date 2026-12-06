@@ -10,7 +10,7 @@ String nuevoId() => _uuid.v4();
 const schema = <String, Map<String, String>>{
   'tiendas': {'nombre': 'TEXT', 'contacto': 'TEXT', 'direccion': 'TEXT', 'orden_ruta': 'INTEGER', 'version': 'INTEGER'},
   'productos': {'nombre': 'TEXT', 'unidad': 'TEXT', 'precio': 'REAL'},
-  'pedidos': {'tienda_id': 'TEXT', 'fecha': 'TEXT', 'estado': 'TEXT', 'version': 'INTEGER'},
+  'pedidos': {'tienda_id': 'TEXT', 'fecha': 'TEXT', 'estado': 'TEXT', 'version': 'INTEGER', 'usuario_id': 'TEXT'},
   'detalle_pedido': {'pedido_id': 'TEXT', 'producto_id': 'TEXT', 'cantidad': 'REAL', 'precio': 'REAL'},
   'entregas': {'pedido_id': 'TEXT', 'tienda_id': 'TEXT', 'fecha': 'TEXT'},
   'detalle_entrega': {'entrega_id': 'TEXT', 'producto_id': 'TEXT', 'cantidad_entregada': 'REAL', 'cantidad_pendiente': 'REAL'},
@@ -27,7 +27,9 @@ class Local {
 
   static Future<void> init() async {
     final path = p.join(await getDatabasesPath(), 'distribuidor.db');
-    db = await openDatabase(path, version: 1, onCreate: (d, _) async {
+    db = await openDatabase(path, version: 2, onUpgrade: (d, viejo, _) async {
+      if (viejo < 2) await d.execute('ALTER TABLE pedidos ADD COLUMN usuario_id TEXT');
+    }, onCreate: (d, _) async {
       await d.execute('CREATE TABLE meta(k TEXT PRIMARY KEY, v TEXT)');
       await d.execute('CREATE TABLE cola(n INTEGER PRIMARY KEY AUTOINCREMENT, tabla TEXT, fila_id TEXT, payload TEXT, estado TEXT, intentos INTEGER DEFAULT 0, error TEXT)');
       for (final e in schema.entries) {
